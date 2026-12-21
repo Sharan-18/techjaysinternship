@@ -1,27 +1,52 @@
-from django.http import HttpResponse
-from django.shortcuts import render, get_object_or_404
+from django.http import HttpResponseRedirect
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
+from django.views import generic
+from django.views.decorators.http import require_POST
 from .models import ChatThread
 
 
-def home(request):
-    latest_thread_list = ChatThread.objects.order_by("-created_at")[:5]
+class IndexView(generic.ListView):
+    template_name = "chat/index.html"
+    context_object_name = "latest_thread_list"
 
-    context = {
-        "latest_thread_list": latest_thread_list,
-    }
-
-    return render(request, "chat/index.html", context)
+    def get_queryset(self):
+        return ChatThread.objects.order_by("-created_at")[:5]
 
 
-def detail(request, thread_id):
+class DetailView(generic.DetailView):
+    model = ChatThread
+    template_name = "chat/detail.html"
+    context_object_name = "thread"
+
+
+class ResultsView(generic.DetailView):
+    model = ChatThread
+    template_name = "chat/results.html"
+    context_object_name = "thread"
+
+
+@require_POST
+def send_message(request, thread_id):
     thread = get_object_or_404(ChatThread, pk=thread_id)
 
-    return render(request, "chat/detail.html", {"thread": thread})
+    message = request.POST.get("message", "").strip()
 
+    if not message:
+        return render(
+            request,
+            "chat/detail.html",
+            {
+                "thread": thread,
+                "error_message": "Please enter a message.",
+            },
+        )
 
-def results(request, thread_id):
-    return HttpResponse(f"Results of chat thread {thread_id}")
+    thread.message_set.create(
+        role="user",
+        content=message,
+    )
 
-
-def send_message(request, thread_id):
-    return HttpResponse(f"Sending message to thread {thread_id}")
+    return HttpResponseRedirect(
+        reverse("chat:detail", args=(thread.id,))
+    )

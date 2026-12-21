@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat Summary</title>
+</head>
+<body>
+
+    <h1>{{ thread.title }}</h1>
+
+    <h2>Chat Summary</h2>
+
+    <p>
+        {{ thread.message_set.count }}
+        message{{ thread.message_set.count|pluralize }}
+    </p>
+
+    <a href="{% url 'chat:detail' thread.id %}">
+        Continue Chat
+    </a>
+
+</body>
+</html>
