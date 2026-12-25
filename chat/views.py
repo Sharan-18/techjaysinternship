@@ -1,3 +1,4 @@
+
 """Views for displaying chat threads and handling messages."""
 
 from django.contrib.auth.decorators import login_required
@@ -57,10 +58,10 @@ def send_message(request, thread_id):
     """Validate and save a user message to a chat thread."""
 
     thread = get_object_or_404(
-    ChatThread,
-    pk=thread_id,
-    user=request.user,
-)
+        ChatThread,
+        pk=thread_id,
+        user=request.user,
+    )
 
     message = request.POST.get("message", "").strip()
 
@@ -73,6 +74,10 @@ def send_message(request, thread_id):
                 "error_message": "Please enter a message.",
             },
         )
+
+    if not thread.message_set.exists():
+        thread.title = message[:50]
+        thread.save(update_fields=["title"])
 
     thread.message_set.create(
         role="user",
@@ -97,3 +102,17 @@ def signup(request):
         form = UserCreationForm()
 
     return render(request, "chat/signup.html", {"form": form})
+
+
+@login_required
+@require_POST
+def new_chat(request):
+    """Create a new chat thread for the logged-in user."""
+
+    thread = ChatThread.objects.create(
+        user=request.user,
+        title="New Chat",
+    )
+
+    return redirect("chat:detail", pk=thread.pk)
+

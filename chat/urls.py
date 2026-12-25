@@ -12,6 +12,7 @@ urlpatterns = [
     path("<int:pk>/results/", views.ResultsView.as_view(), name="results"),
     path("<int:thread_id>/send/", views.send_message, name="send_message"),
     path("signup/", views.signup, name="signup"),
+    path("new/", views.new_chat, name="new_chat"),
     path(
         "login/",
         auth_views.LoginView.as_view(template_name="chat/login.html"),

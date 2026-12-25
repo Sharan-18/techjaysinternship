@@ -5,6 +5,10 @@
     <title>Chat Application</title>
 </head>
 <body>
+    <form action="{% url 'chat:new_chat' %}" method="post">
+    {% csrf_token %}
+    <button type="submit">+ New Chat</button>
+</form>
 
     <h1>Chat History</h1>
 
