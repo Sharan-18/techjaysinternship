@@ -21,6 +21,12 @@
     {% else %}
         <p>No chats are available.</p>
     {% endif %}
+    <p>Welcome, {{ user.username }}!</p>
+
+<form action="{% url 'chat:logout' %}" method="post">
+    {% csrf_token %}
+    <button type="submit">Logout</button>
+</form>
 
 </body>
 </html>
