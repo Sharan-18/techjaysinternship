@@ -1,3 +1,3 @@
-from django.test import TestCase
+"""Automated tests for the chat application."""
 
-# Create your tests here.
+# Test cases will be added during development.
