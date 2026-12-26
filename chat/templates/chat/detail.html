@@ -1,3 +1,5 @@
+{% load markdown_extras %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,18 +14,28 @@
     {% for message in thread.message_set.all %}
         <li>
             <strong>{{ message.role }}:</strong>
-            {{ message.content }}
+
+            {% if message.role == "assistant" %}
+                {{ message.content|render_markdown }}
+            {% else %}
+                {{ message.content }}
+            {% endif %}
+
         </li>
     {% endfor %}
     </ul>
 
+    {% if messages %}
+        {% for notification in messages %}
+            <p style="color: red;">
+                <strong>{{ notification }}</strong>
+            </p>
+        {% endfor %}
+    {% endif %}
+
     <form action="{% url 'chat:send_message' thread.id %}" method="post">
 
         {% csrf_token %}
-
-        {% if error_message %}
-            <p><strong>{{ error_message }}</strong></p>
-        {% endif %}
 
         <input type="text" name="message"
                placeholder="Enter your message">

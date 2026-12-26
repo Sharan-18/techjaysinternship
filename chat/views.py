@@ -1,6 +1,6 @@
-
 """Views for displaying chat threads and handling messages."""
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.views import generic
 from django.views.decorators.http import require_POST
 from .models import ChatThread
+from .services import generate_ai_response
 
 
 class IndexView(LoginRequiredMixin, generic.ListView):
@@ -55,7 +56,7 @@ class ResultsView(LoginRequiredMixin, generic.DetailView):
 @login_required
 @require_POST
 def send_message(request, thread_id):
-    """Validate and save a user message to a chat thread."""
+    """Validate, generate and save chat messages."""
 
     thread = get_object_or_404(
         ChatThread,
@@ -66,14 +67,8 @@ def send_message(request, thread_id):
     message = request.POST.get("message", "").strip()
 
     if not message:
-        return render(
-            request,
-            "chat/detail.html",
-            {
-                "thread": thread,
-                "error_message": "Please enter a message.",
-            },
-        )
+        messages.error(request, "Please enter a message.")
+        return redirect("chat:detail", pk=thread.pk)
 
     if not thread.message_set.exists():
         thread.title = message[:50]
@@ -82,6 +77,22 @@ def send_message(request, thread_id):
     thread.message_set.create(
         role="user",
         content=message,
+    )
+
+    chat_messages = thread.message_set.order_by("-created_at", "-id")[:20]
+    chat_messages = list(reversed(chat_messages))
+    ai_response = generate_ai_response(chat_messages)
+
+    if not ai_response:
+        messages.error(
+            request,
+            "AI is temporarily unavailable. Please try again.",
+        )
+        return redirect("chat:detail", pk=thread.pk)
+
+    thread.message_set.create(
+        role="assistant",
+        content=ai_response,
     )
 
     return HttpResponseRedirect(
@@ -115,4 +126,3 @@ def new_chat(request):
     )
 
     return redirect("chat:detail", pk=thread.pk)
-
