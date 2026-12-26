@@ -36,9 +36,18 @@ class DetailView(LoginRequiredMixin, generic.DetailView):
 
     def get_queryset(self):
         """Restrict conversation access to its owner."""
-
         return ChatThread.objects.filter(user=self.request.user)
 
+    def get_context_data(self, **kwargs):
+        """Include the user's chat history in the context."""
+        context = super().get_context_data(**kwargs)
+
+        context["latest_thread_list"] = (
+            ChatThread.objects.filter(user=self.request.user)
+            .order_by("-created_at")
+        )
+
+        return context
 
 class ResultsView(LoginRequiredMixin, generic.DetailView):
     """Display the summary of a chat thread owned by the user."""

@@ -1,0 +1,60 @@
+<aside class="sidebar" id="chat-sidebar">
+
+    <div class="sidebar-header">
+
+    <h2>AI Assistant</h2>
+
+    <button type="button"
+            class="sidebar-close"
+            aria-label="Close sidebar">
+        &times;
+    </button>
+
+</div>
+
+    <form action="{% url 'chat:new_chat' %}" method="post">
+        {% csrf_token %}
+
+        <button type="submit" class="new-chat-btn">
+            + New Chat
+        </button>
+    </form>
+
+    <div class="chat-history">
+
+        <h3>Recent Chats</h3>
+
+        {% for chat_thread in latest_thread_list %}
+
+            <a href="{% url 'chat:detail' chat_thread.id %}"
+               class="chat-history-item {% if thread.pk == chat_thread.pk %}active{% endif %}">
+                {{ chat_thread.title }}
+            </a>
+
+        {% empty %}
+
+            <p class="empty-history">
+                No conversations yet.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="sidebar-footer">
+
+        <div class="user-profile">
+            {{ request.user.username }}
+        </div>
+
+        <form action="{% url 'chat:logout' %}" method="post">
+            {% csrf_token %}
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+        </form>
+
+    </div>
+
+</aside>

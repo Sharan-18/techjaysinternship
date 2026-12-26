@@ -1,17 +1,92 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Signup</title>
-</head>
-<body>
-    <h1>Create an Account</h1>
+{% extends "chat/base.html" %}
 
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
+{% block title %}Signup | AI Assistant{% endblock %}
 
-        <button type="submit">Signup</button>
-    </form>
-</body>
-</html>
+{% block content %}
+
+<div class="auth-page">
+
+    <div class="auth-card">
+
+        <div class="auth-header">
+
+            <div class="welcome-icon">✦</div>
+
+            <h1>Create your account</h1>
+
+            <p>Start your journey with AI Assistant</p>
+
+        </div>
+
+        <form method="post" class="auth-form">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="auth-error" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+
+                <label for="{{ form.username.id_for_label }}">
+                    Username
+                </label>
+
+                {{ form.username }}
+                {{ form.username.errors }}
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="{{ form.password1.id_for_label }}">
+                    Password
+                </label>
+
+                {{ form.password1 }}
+                {{ form.password1.errors }}
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="{{ form.password2.id_for_label }}">
+                    Confirm password
+                </label>
+
+                {{ form.password2 }}
+                {{ form.password2.errors }}
+
+            </div>
+
+            <div class="password-requirements">
+
+                <strong>Password requirements</strong>
+
+                {{ form.password1.help_text|safe }}
+
+            </div>
+
+            <button type="submit" class="auth-btn">
+                Create account
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+
+            Already have an account?
+
+            <a href="{% url 'chat:login' %}">
+                Sign in
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

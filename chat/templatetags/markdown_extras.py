@@ -14,20 +14,34 @@ ALLOWED_TAGS = [
     "pre", "code", "blockquote",
     "hr", "a", "table", "thead",
     "tbody", "tr", "th", "td",
+    "div", "span",
 ]
 
 ALLOWED_ATTRIBUTES = {
     "a": ["href", "title"],
     "code": ["class"],
+    "div": ["class"],
+    "span": ["class"],
 }
 
 
 @register.filter
 def render_markdown(value):
-    """Convert Markdown into sanitized HTML."""
+    """Convert Markdown into sanitized HTML with syntax highlighting."""
     html = markdown.markdown(
         value,
-        extensions=["fenced_code", "tables"],
+        extensions=[
+            "fenced_code",
+            "tables",
+            "codehilite",
+        ],
+        extension_configs={
+            "codehilite": {
+                "css_class": "codehilite",
+                "guess_lang": False,
+                "noclasses": False,
+            },
+        },
     )
 
     clean_html = bleach.clean(

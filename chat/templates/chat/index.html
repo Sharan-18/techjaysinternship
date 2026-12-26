@@ -1,36 +1,60 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Chat Application</title>
-</head>
-<body>
-    <form action="{% url 'chat:new_chat' %}" method="post">
-    {% csrf_token %}
-    <button type="submit">+ New Chat</button>
-</form>
+{% extends "chat/base.html" %}
 
-    <h1>Chat History</h1>
+{% block title %}AI Assistant{% endblock %}
 
-    {% if latest_thread_list %}
-        <ul>
-        {% for thread in latest_thread_list %}
-            <li>
-                <a href="{% url 'chat:detail' thread.id %}">
-                    {{ thread.title }}
-                </a>
-            </li>
-        {% endfor %}
-        </ul>
-    {% else %}
-        <p>No chats are available.</p>
-    {% endif %}
-    <p>Welcome, {{ user.username }}!</p>
+{% block content %}
 
-<form action="{% url 'chat:logout' %}" method="post">
-    {% csrf_token %}
-    <button type="submit">Logout</button>
-</form>
+<div class="app-layout">
 
-</body>
-</html>
+    {% include "chat/sidebar.html" %}
+
+    <main class="main-content">
+
+        <header class="main-header">
+
+    <div class="header-left">
+
+        <button type="button"
+                class="menu-toggle"
+                aria-label="Open sidebar"
+                aria-controls="chat-sidebar"
+                aria-expanded="false">
+            ☰
+        </button>
+
+        <span>AI Assistant</span>
+
+    </div>
+
+    <span class="model-label">Gemini powered</span>
+
+</header>
+
+        <section class="welcome-screen">
+
+            <div class="welcome-icon">✦</div>
+
+            <h1>How can I help, {{ request.user.username }}?</h1>
+
+            <p>Ask anything. Learn something new.</p>
+
+            <form action="{% url 'chat:new_chat' %}" method="post">
+                {% csrf_token %}
+
+                <button type="submit" class="start-chat-btn">
+                    Start a conversation
+                </button>
+
+            </form>
+
+        </section>
+
+        <footer class="main-footer">
+            AI can make mistakes. Verify important information.
+        </footer>
+
+    </main>
+
+</div>
+
+{% endblock %}
