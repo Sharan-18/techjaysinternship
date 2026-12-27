@@ -1,4 +1,4 @@
-"""Automated tests for the chat application."""
+﻿"""Automated tests for the chat application."""
 
 from unittest.mock import patch
 
@@ -322,4 +322,131 @@ class ChatFunctionalityTests(TestCase):
         self.assertContains(
             response,
             "AI is temporarily unavailable. Please try again.",
+        )
+
+class ChatDeletionTests(TestCase):
+    """Test chat deletion and security restrictions."""
+
+    def setUp(self):
+        """Create users, conversations and associated messages."""
+
+        self.user = get_user_model().objects.create_user(
+            username="deleteuser",
+            password="DeletePass@12345",
+        )
+
+        self.other_user = get_user_model().objects.create_user(
+            username="otherdeleteuser",
+            password="OtherPass@12345",
+        )
+
+        self.thread = ChatThread.objects.create(
+            user=self.user,
+            title="Delete Test Conversation",
+        )
+
+        self.other_thread = ChatThread.objects.create(
+            user=self.other_user,
+            title="Protected Conversation",
+        )
+
+        self.thread.message_set.create(
+            role="user",
+            content="Test question",
+        )
+
+        self.thread.message_set.create(
+            role="assistant",
+            content="Test response",
+        )
+
+        self.delete_url = reverse(
+            "chat:delete_chat",
+            args=[self.thread.pk],
+        )
+
+        self.client.force_login(self.user)
+
+    def test_user_can_delete_own_chat(self):
+        """Verify users can delete their own conversations."""
+
+        response = self.client.post(self.delete_url)
+
+        self.assertRedirects(response, reverse("chat:home"))
+
+        self.assertFalse(
+            ChatThread.objects.filter(pk=self.thread.pk).exists()
+        )
+
+        self.assertTrue(
+            ChatThread.objects.filter(
+                pk=self.other_thread.pk
+            ).exists()
+        )
+
+    def test_associated_messages_deleted(self):
+        """Verify deleting a thread removes its messages."""
+
+        self.assertEqual(self.thread.message_set.count(), 2)
+
+        self.client.post(self.delete_url)
+
+        self.assertEqual(self.thread.message_set.count(), 0)
+
+    def test_user_cannot_delete_other_chat(self):
+        """Prevent deletion of another user's conversation."""
+
+        response = self.client.post(
+            reverse(
+                "chat:delete_chat",
+                args=[self.other_thread.pk],
+            )
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+        self.assertTrue(
+            ChatThread.objects.filter(
+                pk=self.other_thread.pk
+            ).exists()
+        )
+
+    def test_anonymous_user_cannot_delete_chat(self):
+        """Prevent unauthenticated users from deleting chats."""
+
+        self.client.logout()
+
+        response = self.client.post(self.delete_url)
+
+        self.assertRedirects(
+            response,
+            f'{reverse("chat:login")}?next={self.delete_url}',
+        )
+
+        self.assertTrue(
+            ChatThread.objects.filter(pk=self.thread.pk).exists()
+        )
+
+    def test_get_request_cannot_delete_chat(self):
+        """Verify deletion requires a POST request."""
+
+        response = self.client.get(self.delete_url)
+
+        self.assertEqual(response.status_code, 405)
+
+        self.assertTrue(
+            ChatThread.objects.filter(pk=self.thread.pk).exists()
+        )
+
+    def test_delete_requires_csrf_token(self):
+        """Reject deletion requests without a valid CSRF token."""
+
+        self.client.handler.enforce_csrf_checks = True
+
+        response = self.client.post(self.delete_url)
+
+        self.assertEqual(response.status_code, 403)
+
+        self.assertTrue(
+            ChatThread.objects.filter(pk=self.thread.pk).exists()
         )

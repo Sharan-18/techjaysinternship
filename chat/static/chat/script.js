@@ -41,6 +41,7 @@ window.addEventListener("load", function () {
     }
 });
 
+
 document.addEventListener("DOMContentLoaded", function () {
     const composer = document.querySelector(".chat-composer");
     const textarea = document.querySelector(".chat-composer textarea");
@@ -59,6 +60,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 });
+
 
 document.addEventListener("DOMContentLoaded", function () {
     const composer = document.querySelector(".chat-composer");
@@ -80,7 +82,7 @@ document.addEventListener("DOMContentLoaded", function () {
         isSubmitting = true;
 
         sendButton.disabled = true;
-        sendButton.textContent = "…";
+        sendButton.textContent = "\u2026";
 
         textarea.readOnly = true;
 
@@ -91,6 +93,104 @@ document.addEventListener("DOMContentLoaded", function () {
         composer.before(loading);
     });
 });
+
+
+/* Chat options and delete confirmation */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const menuButtons = document.querySelectorAll(".chat-menu-btn");
+    const deleteForms = document.querySelectorAll(".delete-chat-form");
+
+    function closeAllMenus() {
+        menuButtons.forEach(function (button) {
+            const menuId = button.getAttribute("aria-controls");
+            const menu = document.getElementById(menuId);
+
+            if (menu) {
+                menu.hidden = true;
+            }
+
+            button.setAttribute("aria-expanded", "false");
+        });
+    }
+
+    menuButtons.forEach(function (button) {
+
+        button.addEventListener("click", function (event) {
+            event.stopPropagation();
+
+            const menuId = button.getAttribute("aria-controls");
+            const menu = document.getElementById(menuId);
+
+            if (!menu) {
+                return;
+            }
+
+            const wasOpen = !menu.hidden;
+
+            closeAllMenus();
+
+            if (!wasOpen) {
+                menu.hidden = false;
+                button.setAttribute("aria-expanded", "true");
+            }
+        });
+
+    });
+
+    document.addEventListener("click", function (event) {
+        if (!event.target.closest(".chat-options-menu")) {
+            closeAllMenus();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+            const openButton = document.querySelector(
+                '.chat-menu-btn[aria-expanded="true"]'
+            );
+
+            if (openButton) {
+                event.preventDefault();
+                closeAllMenus();
+                openButton.focus();
+            }
+        }
+
+    });
+
+    deleteForms.forEach(function (form) {
+
+        form.addEventListener("submit", function (event) {
+
+            const confirmed = window.confirm(
+                "Are you sure you want to delete this chat?\n\n" +
+                "This conversation and all its messages will be " +
+                "permanently deleted. This action cannot be undone."
+            );
+
+            if (!confirmed) {
+                event.preventDefault();
+                closeAllMenus();
+
+                const row = form.closest(".chat-history-row");
+                const button = row.querySelector(".chat-menu-btn");
+
+                if (button) {
+                    button.focus();
+                }
+            }
+
+        });
+
+    });
+
+});
+
+
+/* Mobile sidebar functionality */
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -118,6 +218,18 @@ document.addEventListener("DOMContentLoaded", function () {
         overlay.classList.remove("active");
         menuToggle.setAttribute("aria-expanded", "false");
 
+        sidebar.querySelectorAll(".chat-options-menu").forEach(
+            function (menu) {
+                menu.hidden = true;
+            }
+        );
+
+        sidebar.querySelectorAll(".chat-menu-btn").forEach(
+            function (button) {
+                button.setAttribute("aria-expanded", "false");
+            }
+        );
+
         if (window.innerWidth <= 768) {
             menuToggle.focus();
         }
@@ -130,7 +242,11 @@ document.addEventListener("DOMContentLoaded", function () {
     overlay.addEventListener("click", closeSidebar);
 
     document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape" && sidebar.classList.contains("open")) {
+        if (
+            event.key === "Escape" &&
+            !event.defaultPrevented &&
+            sidebar.classList.contains("open")
+        ) {
             closeSidebar();
         }
     });

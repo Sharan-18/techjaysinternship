@@ -49,6 +49,7 @@ class DetailView(LoginRequiredMixin, generic.DetailView):
 
         return context
 
+
 class ResultsView(LoginRequiredMixin, generic.DetailView):
     """Display the summary of a chat thread owned by the user."""
 
@@ -135,3 +136,19 @@ def new_chat(request):
     )
 
     return redirect("chat:detail", pk=thread.pk)
+
+
+@login_required
+@require_POST
+def delete_chat(request, thread_id):
+    """Delete a chat thread owned by the logged-in user."""
+
+    thread = get_object_or_404(
+        ChatThread,
+        pk=thread_id,
+        user=request.user,
+    )
+
+    thread.delete()
+
+    return redirect("chat:home")

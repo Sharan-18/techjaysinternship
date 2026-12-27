@@ -16,6 +16,10 @@ Google Gemini for AI-powered conversational responses.
 - Continuation of previous conversations
 - Context-aware AI responses
 - User-specific conversation access
+- Conversation options menu
+- Permanent conversation deletion with confirmation
+- Automatic deletion of associated messages
+- Protection against unauthorized conversation deletion
 - Markdown rendering
 - Code syntax highlighting
 - Copy code functionality
@@ -44,26 +48,26 @@ Google Gemini for AI-powered conversational responses.
 
 ```text
 techjaysinternship/
-├── chat/
-│   ├── migrations/
-│   ├── static/
-│   ├── templates/
-│   ├── templatetags/
-│   ├── models.py
-│   ├── views.py
-│   ├── urls.py
-│   ├── services.py
-│   └── tests.py
-├── chatproject/
-│   ├── settings.py
-│   ├── urls.py
-│   ├── asgi.py
-│   └── wsgi.py
-├── .env.example
-├── .gitignore
-├── manage.py
-├── requirements.txt
-└── README.md
+|-- chat/
+|   |-- migrations/
+|   |-- static/
+|   |-- templates/
+|   |-- templatetags/
+|   |-- models.py
+|   |-- views.py
+|   |-- urls.py
+|   |-- services.py
+|   `-- tests.py
+|-- chatproject/
+|   |-- settings.py
+|   |-- urls.py
+|   |-- asgi.py
+|   `-- wsgi.py
+|-- .env.example
+|-- .gitignore
+|-- manage.py
+|-- requirements.txt
+`-- README.md
 ```
 
 ## Installation and Setup
@@ -155,9 +159,34 @@ Create an account, log in and start a new conversation.
 3. The user submits a message.
 4. Django validates the request and conversation ownership.
 5. The message is stored in the database.
-6. Conversation history is passed to the AI service.
+6. Recent conversation history is passed to the AI service.
 7. Google Gemini generates a response.
 8. The response is stored and displayed to the user.
+
+## Conversation Management
+
+Users can create, access, continue and delete their
+own conversations.
+
+### Delete a Conversation
+
+1. Locate the conversation in the chat history sidebar.
+2. Click the three-dot conversation options button.
+3. Select Delete chat.
+4. Confirm or cancel the deletion.
+
+When deletion is confirmed:
+
+- The server validates the authenticated user's ownership.
+- The conversation is permanently deleted.
+- Associated user and assistant messages are automatically
+  removed through Django's cascade deletion.
+- The user is redirected to the home page.
+- Other conversations remain unaffected.
+
+Cancelling the confirmation preserves the conversation.
+
+Deletion is permanent and cannot be undone.
 
 ## Automated Testing
 
@@ -174,7 +203,19 @@ python manage.py test chat
 | Authentication | 6/6 |
 | Chat Ownership and Privacy | 4/4 |
 | Chat Functionality and AI Integration | 6/6 |
-| Total | 16/16 |
+| Chat Deletion and Security | 6/6 |
+| Total | 22/22 |
+
+Latest recorded test result: **All 22 tests passed.**
+
+### Chat Deletion Test Coverage
+
+- Successful deletion of an owned conversation
+- Automatic deletion of associated messages
+- Prevention of unauthorized conversation deletion
+- Prevention of unauthenticated deletion requests
+- Rejection of GET requests for deletion
+- Rejection of deletion requests without a valid CSRF token
 
 AI-related automated tests use mocked responses to avoid
 external API calls and unnecessary API quota consumption.
@@ -187,7 +228,7 @@ Run Pylint:
 pylint --load-plugins=pylint_django --django-settings-module=chatproject.settings chat chatproject manage.py
 ```
 
-Latest recorded Pylint score: **9.51/10**
+Latest recorded Pylint score: **9.60/10**
 
 Minimum assessment requirement: **8/10**
 
@@ -205,6 +246,8 @@ Latest recorded result: No issues identified.
 - CSRF protection
 - Login-required access restrictions
 - User-specific conversation ownership validation
+- POST-only conversation creation and deletion
+- Protection against unauthorized conversation deletion
 - Environment-based secret management
 - Sanitized AI-generated Markdown
 - Server-side input validation
@@ -213,6 +256,10 @@ Latest recorded result: No issues identified.
 
 - AI responses depend on Gemini API availability and quota.
 - AI-generated information may contain inaccuracies.
+- AI context is limited to the 20 most recent messages
+  in a conversation.
+- Deleted conversations cannot be recovered through
+  the application.
 - SQLite is used for local development.
 - The application is configured for development rather
   than production deployment.
@@ -223,7 +270,7 @@ Latest recorded result: No issues identified.
 
 - Retrieval-Augmented Generation (RAG)
 - Document upload and document-based question answering
-- Conversation management improvements
+- Conversation search and renaming
 - Production deployment configuration
 
 ## Author

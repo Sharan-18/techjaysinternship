@@ -910,3 +910,123 @@ textarea {
     border-radius: 12px;
     background: transparent;
 }
+
+/* Chat history row and conversation options */
+
+.chat-history-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+}
+
+.chat-history-row:hover {
+    background: var(--primary-light);
+}
+
+.chat-history-row .chat-history-item {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.chat-history-item.active {
+    background: var(--primary-light);
+    color: var(--primary-hover);
+    font-weight: 600;
+}
+
+/* Three-dot menu button */
+
+.chat-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-radius: 8px;
+    font-size: 22px;
+    margin-right: 4px;
+}
+
+.chat-menu-btn:hover,
+.chat-menu-btn[aria-expanded="true"] {
+    background: #DDD6FE;
+    color: var(--primary-hover);
+}
+
+.chat-menu-btn:focus-visible {
+    outline: 2px solid var(--primary-hover);
+    outline-offset: 2px;
+}
+
+/* Chat options dropdown */
+
+.chat-options-menu {
+    flex-basis: 100%;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px;
+    margin: 0 6px 6px;
+    box-shadow: 0 4px 12px rgba(39, 36, 58, 0.08);
+}
+
+.chat-options-menu[hidden] {
+    display: none;
+}
+
+/* Delete chat form */
+
+.delete-chat-form {
+    width: 100%;
+    margin: 0;
+}
+
+/* Delete chat button */
+
+.delete-chat-btn {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    background: transparent;
+    color: #DC2626;
+    border: none;
+    border-radius: 6px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.delete-chat-btn:hover {
+    background: #FEE2E2;
+    color: #B91C1C;
+}
+
+.delete-chat-btn:focus-visible {
+    outline: 2px solid #DC2626;
+    outline-offset: 2px;
+}
+
+/* Mobile chat options */
+
+@media (max-width: 768px) {
+
+    .chat-menu-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .delete-chat-btn {
+        padding: 12px;
+        font-size: 14px;
+    }
+
+}

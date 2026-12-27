@@ -2,15 +2,15 @@
 
     <div class="sidebar-header">
 
-    <h2>AI Assistant</h2>
+        <h2>AI Assistant</h2>
 
-    <button type="button"
-            class="sidebar-close"
-            aria-label="Close sidebar">
-        &times;
-    </button>
+        <button type="button"
+                class="sidebar-close"
+                aria-label="Close sidebar">
+            &times;
+        </button>
 
-</div>
+    </div>
 
     <form action="{% url 'chat:new_chat' %}" method="post">
         {% csrf_token %}
@@ -26,10 +26,41 @@
 
         {% for chat_thread in latest_thread_list %}
 
-            <a href="{% url 'chat:detail' chat_thread.id %}"
-               class="chat-history-item {% if thread.pk == chat_thread.pk %}active{% endif %}">
-                {{ chat_thread.title }}
-            </a>
+            <div class="chat-history-row">
+
+                <a href="{% url 'chat:detail' chat_thread.id %}"
+                   class="chat-history-item {% if thread.pk == chat_thread.pk %}active{% endif %}">
+                    {{ chat_thread.title }}
+                </a>
+
+                <button type="button"
+                        class="chat-menu-btn"
+                        aria-label="Chat options"
+                        aria-expanded="false"
+                        aria-controls="chat-menu-{{ chat_thread.id }}">
+                    &#8943;
+                </button>
+
+                <div class="chat-options-menu"
+                     id="chat-menu-{{ chat_thread.id }}"
+                     hidden>
+
+                    <form action="{% url 'chat:delete_chat' chat_thread.id %}"
+                          method="post"
+                          class="delete-chat-form">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="delete-chat-btn">
+                            Delete chat
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
 
         {% empty %}
 
