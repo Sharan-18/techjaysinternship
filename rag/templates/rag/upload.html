@@ -1,0 +1,84 @@
+{% extends "chat/base.html" %}
+
+{% block title %}Document Assistant{% endblock %}
+
+{% block content %}
+
+<main class="rag-container">
+
+    <header class="rag-header">
+        <a href="{% url 'chat:home' %}" class="rag-back">
+            &larr; Back to Chat
+        </a>
+
+        <h1>Document Assistant</h1>
+
+        <p>Upload your PDF documents and ask AI questions
+           based on their content.</p>
+    </header>
+
+    <section class="rag-card">
+
+        <h2>Upload a Document</h2>
+
+        <p class="rag-description">
+            Supported format: PDF (Maximum 10 MB)
+        </p>
+
+        <form method="post" enctype="multipart/form-data"
+              class="rag-form">
+
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <p class="rag-description">
+                Document content is processed using the Gemini API.
+                Only upload documents you have permission to share.
+            </p>
+
+            <button type="submit" class="rag-primary-btn">
+                Upload Document
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="rag-card">
+
+        <h2>Your Documents</h2>
+
+        <div class="rag-document-list">
+
+            {% for document in documents %}
+
+                <a href="{% url 'rag:ask_document' document.id %}"
+                   class="rag-document-item">
+
+                    <div>
+                        <strong>{{ document.title }}</strong>
+
+                        <small>
+                            {{ document.uploaded_at|date:"d M Y, h:i A" }}
+                        </small>
+                    </div>
+
+                    <span>&rarr;</span>
+
+                </a>
+
+            {% empty %}
+
+                <p class="rag-description">
+                    No documents uploaded yet.
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "chat/base.html" %}
+{% load markdown_extras %}
+{% block content %}
+
+<main class="rag-container">
+
+    <header class="rag-header">
+
+        <a href="{% url 'rag:upload_document' %}"
+           class="rag-back">
+            &larr; Back to Documents
+        </a>
+
+        <h1>Document Assistant</h1>
+
+        <p>Ask questions based on your uploaded document.</p>
+
+    </header>
+
+    <section class="rag-card">
+
+        <p class="rag-description">Selected Document</p>
+
+        <h2>{{ document.title }}</h2>
+
+        <form method="post" class="rag-form">
+
+            {% csrf_token %}
+
+            <label for="question">Ask a question</label>
+
+            <textarea
+                id="question"
+                name="question"
+                rows="4"
+                placeholder="What would you like to know about this document?"
+                required
+            >{{ question }}</textarea>
+
+            <button type="submit" class="rag-primary-btn">
+                Ask AI
+            </button>
+
+        </form>
+
+    </section>
+
+    {% if answer %}
+
+        <section class="rag-card rag-response">
+
+            <h2>AI Response</h2>
+
+           <div class="rag-answer message-content">
+    {{ answer|render_markdown }}
+</div>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+{% endblock %}

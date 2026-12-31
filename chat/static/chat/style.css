@@ -1030,3 +1030,213 @@ textarea {
     }
 
 }
+
+/* Document Assistant navigation */
+.document-assistant-btn {
+    display: block;
+    padding: 12px;
+    margin-top: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #555;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.document-assistant-btn:hover {
+    background-color: rgba(128, 128, 128, 0.15);
+}
+
+.document-assistant-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+/* ========================================
+   RAG Document Assistant
+======================================== */
+
+.rag-container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    box-sizing: border-box;
+    height: 100dvh;
+    overflow-y: auto;
+}
+
+.rag-header {
+    margin-bottom: 28px;
+}
+
+.rag-header h1 {
+    font-size: 30px;
+    color: #7c3aed;
+    margin: 20px 0 10px;
+}
+
+.rag-header p {
+    color: #6b7280;
+    line-height: 1.6;
+}
+
+.rag-back {
+    color: #7c3aed;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.rag-back:hover {
+    text-decoration: underline;
+}
+
+.rag-card {
+    background: #ffffff;
+    color: #1f2937;
+    border: 1px solid #e5e0ed;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 16px rgba(124, 58, 237, 0.05);
+}
+
+.rag-card h2 {
+    font-size: 20px;
+    margin: 0 0 16px;
+    overflow-wrap: anywhere;
+}
+
+.rag-description {
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.rag-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.rag-form p {
+    margin: 0;
+}
+
+.rag-form label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.rag-form input,
+.rag-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #d8d3e3;
+    border-radius: 8px;
+    background: #faf9fc;
+    color: #1f2937;
+    font: inherit;
+}
+
+.rag-form input:focus,
+.rag-form textarea:focus {
+    outline: 2px solid #a78bfa;
+    border-color: #7c3aed;
+}
+
+.rag-form textarea {
+    resize: vertical;
+    min-height: 110px;
+}
+
+.rag-primary-btn {
+    background: #7c3aed;
+    color: #ffffff;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.rag-primary-btn:hover {
+    background: #6d28d9;
+}
+
+.rag-document-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.rag-document-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #e5e0ed;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #1f2937;
+    overflow-wrap: anywhere;
+    transition: background-color 0.2s ease;
+}
+
+.rag-document-item:hover {
+    background: #f5f0ff;
+    border-color: #a78bfa;
+}
+
+.rag-document-item small {
+    display: block;
+    margin-top: 6px;
+    color: #6b7280;
+}
+
+.rag-document-item span {
+    color: #7c3aed;
+}
+
+.rag-response {
+    border-left: 4px solid #7c3aed;
+}
+
+.rag-answer {
+   white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.rag-form .errorlist {
+    color: #dc2626;
+    font-size: 14px;
+    padding-left: 20px;
+}
+
+@media (max-width: 600px) {
+    .rag-container {
+        padding: 20px 14px;
+    }
+
+    .rag-card {
+        padding: 18px;
+    }
+
+    .rag-header h1 {
+        font-size: 24px;
+    }
+}
